@@ -1,0 +1,46 @@
+name: Build Android APK (Shella 3D, zero-hand pipeline)
+
+# Builds the APK on GitHub's machines — no local Unity Editor anywhere.
+# The scene itself is generated from code by BuildScript.PerformAndroidBuild
+# (it calls SceneBuilder first), so this repo contains no hand-made scenes.
+# License comes from repo secrets (one-time setup).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - name: Build APK with GameCI
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.38f1
+          targetPlatform: Android
+          buildMethod: BuildScript.PerformAndroidBuild
+          androidExportType: androidPackage
+          androidKeystoreName: ''
+          allowDirtyBuild: true
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-apk
+          path: build/Android
