@@ -10,6 +10,7 @@ jobs:
         run: |
           docker run --rm --entrypoint bash -v "$GITHUB_WORKSPACE:/work" unityci/editor:ubuntu-6000.0.38f1-android-3 -lc 'UNITY_BIN=$(find /opt -name Unity -type f 2>/dev/null | head -1); echo "Unity binary: $UNITY_BIN"; cd /work; "$UNITY_BIN" -batchmode -nographics -createManualActivationFile -logFile /dev/stdout'
           ls -la
+          cat *.alf
       - name: Expose as artifact
         uses: actions/upload-artifact@v4
         with:
