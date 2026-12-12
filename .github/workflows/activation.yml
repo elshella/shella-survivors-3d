@@ -6,13 +6,12 @@ jobs:
     name: Request activation file
     runs-on: ubuntu-latest
     steps:
-      - name: Request manual activation file
-        id: getManualLicenseFile
-        uses: game-ci/unity-request-activation-file@v2
-        with:
-          unityVersion: 6000.0.38f1
+      - name: Generate manual activation file
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work unityci/editor:ubuntu-6000.0.38f1-android-3 Unity -batchmode -nographics -createManualActivationFile -logFile /dev/stdout
+          ls -la
       - name: Expose as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Unity_v${{ steps.getManualLicenseFile.outputs.unityVersion }}.alf
-          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
+          name: Unity_6000.0.38f1.alf
+          path: "*.alf"
